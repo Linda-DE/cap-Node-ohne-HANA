@@ -12,6 +12,11 @@ class MeteringService extends cds.ApplicationService {
       await this.validateMeteringValue(req.data, req.params[0]);
     });
 
+    // 你是谁 - 返回服务身份信息
+    this.on('WhoAreYou', async () => {
+      return 'I am the MeteringService – a CAP Node.js service for recording and managing energy consumption data.';
+    });
+
     await super.init();
   }
 
