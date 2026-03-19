@@ -1,0 +1,72 @@
+_schema-version: 3.3.0
+ID: meterings
+version: 1.0.0
+description: "Metering Application with Fiori UI"
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+        - npx cds compile srv/service.cds --to sql --dialect sqlite > gen/srv/schema.sql
+        - npx shx mkdir -p app/router/resources/meterings/webapp
+        - npx shx cp -r app/meterings/webapp/* app/router/resources/meterings/webapp/
+
+modules:
+  # Approuter Module - entry point with XSUAA authentication
+  - name: meterings-approuter
+    type: nodejs
+    path: app/router
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+      memory: 256M
+      disk-quota: 256M
+    build-parameters:
+      builder: npm
+    requires:
+      - name: meterings-auth
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+
+  # Backend CAP Service Module
+  - name: meterings-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: process
+    properties:
+      NODE_ENV: production
+    build-parameters:
+      builder: npm
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: meterings-auth
+
+resources:
+  - name: meterings-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: meterings-app
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"

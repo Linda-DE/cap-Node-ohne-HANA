@@ -1,0 +1,8 @@
+node_modules/
+gen/
+mta_archives/
+mta-op-*/
+.cap-js_mta_build_tmp/
+*.mtar
+db/cap-db.sqlite
+default-env.json

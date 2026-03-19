@@ -1,0 +1,14 @@
+{
+  "name": "meterings-router",
+  "version": "1.0.0",
+  "description": "Fiori Approuter for Meterings Application",
+  "dependencies": {
+    "@sap/approuter": "21.1.0"
+  },
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,35 @@
+###
+#
+# Browse Metering Catalog
+#
+GET http://localhost:4004/odata/v4/metering/Meterings
+  # &$select=title,stock
+  # &$expand=currency
+  # &sap-language=de
+
+###
+#
+# Get Metering with UUID
+#
+GET http://localhost:4004/odata/v4/metering/Meterings(MeteringID='00000000-0000-0000-0000-000000000001')
+
+###
+#
+# Update Metering with UUID
+#
+POST http://localhost:4004/odata/v4/metering/Meterings
+Content-Type: application/json
+
+{"MeteringID": "00000000-0000-0000-0000-000000000001", "MeteringValue": 123.456, "MeteringDate": "2026-03-17", "Unit": "kWh"}
+
+
+###
+#
+# Create a new Metering
+#
+POST http://localhost:4004/odata/v4/metering/Meterings
+Content-Type: application/json;IEEE754Compatible=true
+
+{"MeteringID": "00000000-0000-0000-0000-000000000002", "MeteringValue": 456.789, "MeteringDate": "2026-03-16", "Unit": "kWh"}
+
+
